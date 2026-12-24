@@ -10,3 +10,4 @@ pandas==2.3.3
 pyyaml==6.0.3
 # Lab 7 : métriques Prometheus (/metrics)
 prometheus-client==0.24.1
+# Lab 7 : nouvelle version pour la démo du canary
