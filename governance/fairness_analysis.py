@@ -16,6 +16,7 @@ Sorties : le rapport sur la sortie standard + reports/fairness_baseline.json
 import json
 import os
 from pathlib import Path
+
 import mlflow
 import numpy as np
 import pandas as pd
