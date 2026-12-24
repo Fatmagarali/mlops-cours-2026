@@ -115,3 +115,11 @@ automatiquement. L'alias `@champion` (v11) est resté inchangé.
 3. Ajuster le seuil de ScoringPositiveRateShift : un écart de 9 points n'a pas été signalé.
 4. Exporter la raison du refus de promotion d'un modèle candidat et la notifier.
 5. Remplacer webhook.site par un canal d'équipe et définir la rétention des journaux Loki.
+
+## Remarque sur `make check-m7` (14/15)
+
+La vérification « Dashboard scoring-overview chargé par Grafana » échoue à cause du script :
+il exécute `test -f` dans le conteneur `grafana`, où cette commande n'existe pas
+(`exec: "test": executable file not found`). Le dashboard est bien chargé :
+`ls /tmp/dashboards` depuis le conteneur `grafana-sc-dashboard` liste
+`scoring-overview.json`, et l'API de Grafana (`/api/search`) le retourne.
