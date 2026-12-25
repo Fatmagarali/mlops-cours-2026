@@ -9,6 +9,7 @@ on: # yamllint disable-line rule:truthy
       - "src/**"
       - "packaging/**"
       - "pipelines/**"
+      - "governance/**"
       - "tests/**"
       - "dataset.yaml"
       - "params.yaml"
@@ -21,6 +22,7 @@ on: # yamllint disable-line rule:truthy
       - "src/**"
       - "packaging/**"
       - "pipelines/**"
+      - "governance/**"
       - "tests/**"
       - "dataset.yaml"
       - "params.yaml"
@@ -56,9 +58,30 @@ jobs:
       - name: Tests (pytest) — API, contrat, manifests, pipelines KFP, webhook CT
         run: uv run pytest -v
 
+  fairness:
+    name: Gate d'équité
+    runs-on: ubuntu-latest
+    env:
+      UV_LOCKED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          enable-cache: true
+      - name: Installer l'environnement du cours (uv.lock)
+        run: uv sync
+      - name: Reconstruire le jeu de test (téléchargement + split reproductible)
+        run: |
+          uv run python -m src.download
+          uv run python -m src.prepare
+      - name: Vérifier que c'est le jeu de test de dvc.lock
+        run: echo "80c14461d82ef43b1897f9431f18922a  data/processed/test.csv" | md5sum -c
+      - name: Gate d'équité sur le modèle à publier
+        run: uv run python -m governance.fairness_gate
+
   build:
     name: Image scoring-api
-    needs: test
+    needs: [test, fairness]
     runs-on: ubuntu-latest
     permissions:
       contents: read

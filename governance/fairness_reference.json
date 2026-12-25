@@ -1,0 +1,10 @@
+{
+  "model_version": "11",
+  "max_drop": 0.05,
+  "min_group_size": 30,
+  "acceptance_ratio": {
+    "age": 0.6977,
+    "personal_status": 0.6109,
+    "foreign_worker": null
+  }
+}
