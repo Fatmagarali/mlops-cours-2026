@@ -1,9 +1,9 @@
 # ADR-0001 — Bloquer en CI un modèle plus inéquitable que la référence
 
-- **Statut :** proposé
+- **Statut :** accepté
 - **Date :** 2026-12-25
 - **Auteur(s) :** @Fatmagarali
-- **Relu par :** [À compléter : pseudo GitHub de Zeyneb]
+- **Relu par :** @zeyneb-takrouni
 - **Périmètre :** extension ext/gate-equite
 - **Liens :** PR #16 (gate), PR #17 (preuve du blocage, fermée sans fusion)
 

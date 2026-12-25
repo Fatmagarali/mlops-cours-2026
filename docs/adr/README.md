@@ -34,6 +34,6 @@ pour le socle (une seule suffit, mais choisissez une vraie décision) :
 | N° | Titre | Statut | Périmètre | Auteur |
 |---|---|---|---|---|
 | [0000](0000-modele.md) | Modèle d'ADR (non compté) | — | — | — |
-| [0001](0001-gate-equite.md) | Bloquer en CI un modèle plus inéquitable | proposé | ext/gate-equite | @Fatmagarali |
+| [0001](0001-gate-equite.md) | Bloquer en CI un modèle plus inéquitable | accepté | ext/gate-equite | @Fatmagarali |
 | 0002 | [À compléter] | | | |
 | 0003 | [À compléter] | | | |
