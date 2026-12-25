@@ -35,7 +35,5 @@ pour le socle (une seule suffit, mais choisissez une vraie décision) :
 |---|---|---|---|---|
 | [0000](0000-modele.md) | Modèle d'ADR (non compté) | — | — | — |
 | [0001](0001-gate-equite.md) | Bloquer en CI un modèle plus inéquitable | accepté | ext/gate-equite | @Fatmagarali |
-| 0002 | [À compléter] | | | |
-| 0003 | [À compléter] | | | |
 | [0002](0002-repo-reference-deploiement.md) | Déployer depuis le repo de Fatma | accepté | socle | @zeyneb-takrouni, @Fatmagarali |
 | [0003](0003-seuil-cout-metier.md) | Seuil de décision par coût métier | accepté | socle | @zeyneb-takrouni |
