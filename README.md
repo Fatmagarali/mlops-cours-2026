@@ -55,3 +55,19 @@ J2 (fin S11), tag `final` 48 h avant la soutenance. Tout est dans
 
 Ouvrez une *issue* sur le repo du cours (`mlops-itbs-2026/mlops-cours-2026`) ; les corrections par
 pull request sont bienvenues, en particulier pour le troubleshooting et les versions d'outils.
+
+## Déploiement
+
+- **URL publique** : https://scoring-api-318166976210.europe-west1.run.app/docs
+- **Fournisseur** : Google Cloud Run (région europe-west1), projet `mlops-scoring-fatma-2026`
+- **Image** : `scoring-api:2.1.13`, construite par la CI (modèle champion v11)
+
+Procédure :
+
+```bash
+SRC=ghcr.io/fatmagarali/mlops-cours-2026/scoring-api:2.1.13
+DEST=europe-west1-docker.pkg.dev/mlops-scoring-fatma-2026/scoring/scoring-api:2.1.13
+docker pull $SRC && docker tag $SRC $DEST && docker push $DEST
+gcloud run deploy scoring-api --image=$DEST --region=europe-west1 --port=8000 \
+  --allow-unauthenticated --memory=1Gi --min-instances=0 --max-instances=2
+```
