@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoring de crédit — démonstration</title>
+<style>
+  :root { --bord:#d8dce3; --fond:#f5f6f8; --texte:#1c2330; --doux:#5b6475;
+          --bleu:#2456c9; --rouge:#c23a3a; --vert:#1f7a4d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; }
+  p.note { color:var(--doux); margin:0 0 16px; font-size:.9rem; }
+  form, section { background:#fff; border:1px solid var(--bord); border-radius:10px; padding:16px; }
+  form { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:.82rem; color:var(--doux); }
+  input, select { font:inherit; padding:8px; border:1px solid var(--bord); border-radius:6px;
+                  color:var(--texte); background:#fff; min-width:0; }
+  button { grid-column:1/-1; font:inherit; font-weight:600; padding:12px; border:0;
+           border-radius:8px; background:var(--bleu); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  section { margin-top:16px; }
+  .verdict { font-size:1.3rem; font-weight:700; }
+  .refus { color:var(--rouge); } .accord { color:var(--vert); }
+  .ligne { display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:center;
+           padding:6px 0; border-top:1px solid var(--bord); font-size:.88rem; }
+  .barre { height:10px; border-radius:5px; }
+  footer { margin-top:16px; font-size:.82rem; color:var(--doux); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Scoring de crédit</h1>
+  <p class="note">Démonstration pédagogique (données allemandes de 1973-1975).
+     Ce n'est pas une vraie décision de crédit. N'entrez pas de données personnelles réelles.</p>
+  <form id="formulaire"><button type="submit" disabled>Évaluer la demande</button></form>
+  <section id="resultat" hidden aria-live="polite">
+    <div class="verdict" id="verdict"></div>
+    <p id="score"></p>
+    <h2 style="font-size:1rem">Ce qui a le plus pesé</h2>
+    <p class="note">Rouge : pousse vers le refus. Vert : pousse vers l'accord.</p>
+    <div id="facteurs"></div>
+  </section>
+  <footer><a href="docs">Documentation de l'API</a> · <span id="version"></span></footer>
+</main>
+<script>
+const LIBELLES = {
+  duration:"Durée du crédit (mois)", credit_amount:"Montant (DM)",
+  installment_commitment:"Mensualité / revenu (1 à 4)", residence_since:"Ancienneté au logement (1 à 4)",
+  age:"Âge", existing_credits:"Crédits en cours", num_dependents:"Personnes à charge",
+  checking_status:"Compte courant (DM)", credit_history:"Historique de crédit", purpose:"Objet du crédit",
+  savings_status:"Épargne (DM)", employment:"Ancienneté dans l'emploi (années)",
+  personal_status:"Statut personnel", other_parties:"Autres intervenants",
+  property_magnitude:"Patrimoine", other_payment_plans:"Autres échéanciers", housing:"Logement",
+  job:"Emploi", own_telephone:"Téléphone", foreign_worker:"Travailleur étranger"
+};
+const nom = f => LIBELLES[f] || f;
+const $ = id => document.getElementById(id);
+const formulaire = $("formulaire"), bouton = formulaire.querySelector("button");
+let reference;
+
+function champ(feature, controle) {
+  const etiquette = document.createElement("label");
+  controle.name = feature;
+  etiquette.append(nom(feature), controle);
+  formulaire.insertBefore(etiquette, bouton);
+}
+
+async function charger() {
+  const r = await fetch("reference");
+  if (!r.ok) throw new Error("référence indisponible");
+  reference = await r.json();
+  for (const [f, moyenne] of Object.entries(reference.numeric)) {
+    const i = document.createElement("input");
+    i.type = "number"; i.required = true; i.min = 0; i.step = "any"; i.value = Math.round(moyenne);
+    champ(f, i);
+  }
+  for (const [f, frequences] of Object.entries(reference.categorical)) {
+    const s = document.createElement("select");
+    for (const valeur of Object.keys(frequences)) s.add(new Option(valeur, valeur));
+    champ(f, s);
+  }
+  bouton.disabled = false;
+  const v = await (await fetch("version")).json();
+  $("version").textContent = `API ${v.version} · modèle v${v.model_version}`;
+}
+
+function afficher(d) {
+  const refus = d.prediction === 1;
+  $("verdict").textContent = refus ? "Risque élevé : refus proposé" : "Risque faible : accord proposé";
+  $("verdict").className = "verdict " + (refus ? "refus" : "accord");
+  $("score").textContent = `Probabilité de défaut : ${(100*d.probability).toFixed(1)} % `
+    + `(seuil : ${(100*d.threshold).toFixed(1)} %)`;
+  const principaux = d.contributions.slice(0, 6);
+  const max = Math.max(...principaux.map(c => Math.abs(c.contribution)), 1e-9);
+  $("facteurs").replaceChildren(...principaux.map(c => {
+    const ligne = document.createElement("div"), texte = document.createElement("span"),
+          barre = document.createElement("div");
+    ligne.className = "ligne";
+    texte.textContent = `${nom(c.feature)} : ${c.value}`;
+    barre.className = "barre";
+    barre.style.width = `${Math.max(3, 100*Math.abs(c.contribution)/max)}%`;
+    barre.style.background = c.contribution > 0 ? "var(--rouge)" : "var(--vert)";
+    barre.title = c.contribution.toFixed(3);
+    ligne.append(texte, barre);
+    return ligne;
+  }));
+  $("resultat").hidden = false;
+  $("resultat").scrollIntoView({behavior:"smooth"});
+}
+
+formulaire.addEventListener("submit", async e => {
+  e.preventDefault();
+  const instance = {};
+  for (const [f, v] of new FormData(formulaire))
+    instance[f] = f in reference.numeric ? Number(v) : v;
+  bouton.disabled = true;
+  try {
+    const r = await fetch("explain", {method:"POST",
+      headers:{"Content-Type":"application/json"}, body:JSON.stringify({instance})});
+    if (!r.ok) throw new Error(r.status);
+    afficher(await r.json());
+  } catch (erreur) {
+    $("resultat").hidden = false;
+    $("verdict").textContent = "Erreur : " + erreur.message;
+    $("verdict").className = "verdict refus";
+  } finally { bouton.disabled = false; }
+});
+
+charger().catch(e => { $("version").textContent = e.message; });
+</script>
+</body>
+</html>

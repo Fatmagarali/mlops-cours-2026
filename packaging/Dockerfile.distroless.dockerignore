@@ -8,5 +8,8 @@
 !packaging/requirements.txt
 !packaging/app/__init__.py
 !packaging/app/serve.py
+!packaging/app/explain.py
+!packaging/app/static/index.html
 !packaging/model/model.onnx
 !packaging/model/metadata.json
+!packaging/model/reference.json

@@ -25,9 +25,11 @@ ENV PYTHONPATH=/deps \
 
 COPY dataset.yaml ./
 COPY src/__init__.py src/dataset_config.py src/
-COPY packaging/app/__init__.py packaging/app/serve.py packaging/app/
+COPY packaging/app/__init__.py packaging/app/serve.py packaging/app/explain.py packaging/app/
+COPY packaging/app/static packaging/app/static/
 # Le modèle change plus souvent que le code : dernière couche, pour profiter du cache.
-COPY packaging/model/model.onnx packaging/model/metadata.json packaging/model/
+COPY packaging/model/model.onnx packaging/model/metadata.json \
+     packaging/model/reference.json packaging/model/
 
 USER 10001:10001
 EXPOSE 8000
