@@ -58,15 +58,15 @@ pull request sont bienvenues, en particulier pour le troubleshooting et les vers
 
 ## Déploiement
 
-- **URL publique** : https://scoring-api-318166976210.europe-west1.run.app/docs
+- **URL publique** : https://scoring-api-318166976210.europe-west1.run.app
 - **Fournisseur** : Google Cloud Run (région europe-west1), projet `mlops-scoring-fatma-2026`
-- **Image** : `scoring-api:2.1.13`, construite par la CI (modèle champion v11)
+- **Image** : `scoring-api:2.1.21`, construite par la CI (modèle champion v11)
 
 Procédure :
 
 ```bash
-SRC=ghcr.io/fatmagarali/mlops-cours-2026/scoring-api:2.1.13
-DEST=europe-west1-docker.pkg.dev/mlops-scoring-fatma-2026/scoring/scoring-api:2.1.13
+SRC=ghcr.io/fatmagarali/mlops-cours-2026/scoring-api:2.1.21
+DEST=europe-west1-docker.pkg.dev/mlops-scoring-fatma-2026/scoring/scoring-api:2.1.21
 docker pull $SRC && docker tag $SRC $DEST && docker push $DEST
 gcloud run deploy scoring-api --image=$DEST --region=europe-west1 --port=8000 \
   --allow-unauthenticated --memory=1Gi --min-instances=0 --max-instances=2
