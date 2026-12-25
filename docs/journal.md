@@ -35,3 +35,10 @@ Mode d'emploi (à garder en tête du fichier) :
 - **Prochaine étape :**
 
 -->
+
+## S8 — 2026-12-25 — Déploiement et gate d'équité
+
+- **Pilote / copilote :** @Fatmagarali / [À compléter]
+- **Fait :** API déployée sur Cloud Run (#15) ; gate d'équité ajouté à la CI (#16) ; blocage prouvé (#17, fermée).
+- **Bloqué / appris :** droits Artifact Registry refusés juste après l'activation de l'API (réessai réussi) ; le gate est sensible à une seule décision sur ce petit jeu.
+- **Prochaine étape :** relecture de l'ADR-0001 par le binôme.
