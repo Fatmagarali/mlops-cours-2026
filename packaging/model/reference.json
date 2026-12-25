@@ -1,0 +1,94 @@
+{
+  "rows": 800,
+  "numeric": {
+    "duration": 20.77,
+    "credit_amount": 3189.5912,
+    "installment_commitment": 2.9413,
+    "residence_since": 2.83,
+    "age": 35.3237,
+    "existing_credits": 1.4075,
+    "num_dependents": 1.16
+  },
+  "categorical": {
+    "checking_status": {
+      "no checking": 0.395,
+      "<0": 0.27375,
+      "0<=X<200": 0.2675,
+      ">=200": 0.06375
+    },
+    "credit_history": {
+      "existing paid": 0.52,
+      "critical/other existing credit": 0.3,
+      "delayed previously": 0.09,
+      "all paid": 0.05125,
+      "no credits/all paid": 0.03875
+    },
+    "purpose": {
+      "radio/tv": 0.26875,
+      "new car": 0.2425,
+      "furniture/equipment": 0.18625,
+      "used car": 0.105,
+      "business": 0.09875,
+      "education": 0.05,
+      "repairs": 0.0225,
+      "domestic appliance": 0.0125,
+      "other": 0.0075,
+      "retraining": 0.00625
+    },
+    "savings_status": {
+      "<100": 0.59375,
+      "no known savings": 0.18,
+      "100<=X<500": 0.1125,
+      "500<=X<1000": 0.0625,
+      ">=1000": 0.05125
+    },
+    "employment": {
+      "1<=X<4": 0.33875,
+      ">=7": 0.2575,
+      "<1": 0.17875,
+      "4<=X<7": 0.17375,
+      "unemployed": 0.05125
+    },
+    "personal_status": {
+      "male single": 0.5375,
+      "female div/dep/mar": 0.31125,
+      "male mar/wid": 0.1,
+      "male div/sep": 0.05125
+    },
+    "other_parties": {
+      "none": 0.91125,
+      "guarantor": 0.04625,
+      "co applicant": 0.0425
+    },
+    "property_magnitude": {
+      "car": 0.33375,
+      "real estate": 0.28125,
+      "life insurance": 0.23,
+      "no known property": 0.155
+    },
+    "other_payment_plans": {
+      "none": 0.81125,
+      "bank": 0.14,
+      "stores": 0.04875
+    },
+    "housing": {
+      "own": 0.7125,
+      "rent": 0.18,
+      "for free": 0.1075
+    },
+    "job": {
+      "skilled": 0.63875,
+      "unskilled resident": 0.1975,
+      "high qualif/self emp/mgmt": 0.14375,
+      "unemp/unskilled non res": 0.02
+    },
+    "own_telephone": {
+      "none": 0.59375,
+      "yes": 0.40625
+    },
+    "foreign_worker": {
+      "yes": 0.96125,
+      "no": 0.03875
+    }
+  }
+}

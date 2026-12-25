@@ -24,6 +24,7 @@ from typing import Annotated, Any
 import numpy as np
 import onnxruntime as ort
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import HTMLResponse
 from prometheus_client import (
     CONTENT_TYPE_LATEST,
     GC_COLLECTOR,
@@ -40,6 +41,7 @@ from pydantic import BaseModel, ConfigDict, Field, create_model
 
 ROOT = Path(__file__).resolve().parents[2]  # racine du repo (/app dans l'image)
 sys.path.append(str(ROOT))  # rend « src » importable quel que soit le lanceur
+from app.explain import explain  # noqa: E402
 from src.dataset_config import load_config  # noqa: E402
 
 # Version de l'image : ENV APP_VERSION posée au build (Lab 5) ; 1.0.0 pour l'image du Lab 4
@@ -55,6 +57,12 @@ metadata: dict[str, Any] = json.loads(meta_path.read_text()) if meta_path.exists
 THRESHOLD = float(os.getenv("DECISION_THRESHOLD", metadata.get("threshold", cfg.cost_threshold())))
 MODEL_VERSION = str(metadata.get("model_version", "unknown"))
 MODEL_NAME = str(metadata.get("model_name", "scoring-model"))
+# Explications : statistiques d'entraînement (src/build_reference.py), et page web de démo
+reference_path = MODEL_PATH.with_name("reference.json")
+reference: dict[str, Any] | None = (
+    json.loads(reference_path.read_text(encoding="utf-8")) if reference_path.exists() else None
+)
+PAGE = Path(__file__).with_name("static") / "index.html"
 MODEL_KEYS = ("model_name", "model_alias", "model_version", "run_id", "onnx_sha256", "exported_at")
 
 # --- Métriques Prometheus (Lab 7) ------------------------------------------------------
@@ -179,6 +187,25 @@ class PredictResponse(BaseModel):
     predictions: list[Prediction]
 
 
+class ExplainRequest(BaseModel):
+    instance: Instance
+
+
+class Contribution(BaseModel):
+    feature: str
+    value: float | str | None
+    contribution: float  # en log-cotes ; positive = pousse vers la classe positive
+
+
+class ExplainResponse(BaseModel):
+    model_version: str
+    positive_class: str
+    threshold: float
+    probability: float
+    prediction: int
+    contributions: list[Contribution]
+
+
 app = FastAPI(title=f"Scoring API — {cfg.name}", version=API_VERSION)
 
 
@@ -288,3 +315,48 @@ def predict(req: PredictRequest):
                 for p, d in zip(proba, decisions, strict=True)
             ],
         )
+
+
+@app.post("/explain", response_model=ExplainResponse)
+def explain_route(req: ExplainRequest):
+    """Décision et effet de chaque variable (ne compte pas dans les métriques de décision)."""
+    if reference is None:
+        raise HTTPException(503, "reference.json absent : explications indisponibles")
+    proba, contributions = explain(score, req.instance.model_dump(), reference)
+    decision = int(proba >= THRESHOLD)
+    if LOG_PREDICTIONS:
+        # Traçabilité sans les valeurs saisies : seulement les variables qui ont pesé
+        prediction_log.info(
+            json.dumps(
+                {
+                    "event": "explanation",
+                    "model_version": MODEL_VERSION,
+                    "api_version": API_VERSION,
+                    "probability": round(proba, 6),
+                    "prediction": decision,
+                    "top_features": [c["feature"] for c in contributions[:3]],
+                },
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+        )
+    return ExplainResponse(
+        model_version=MODEL_VERSION,
+        positive_class=str(cfg.positive_class),
+        threshold=THRESHOLD,
+        probability=proba,
+        prediction=decision,
+        contributions=contributions,
+    )
+
+
+@app.get("/reference", include_in_schema=False)
+def get_reference():
+    if reference is None:
+        raise HTTPException(503, "reference.json absent")
+    return reference
+
+
+@app.get("/", include_in_schema=False, response_class=HTMLResponse)
+def home():
+    return PAGE.read_text(encoding="utf-8")

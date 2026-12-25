@@ -27,8 +27,10 @@ ENV PATH="/opt/venv/bin:$PATH" \
 # Même arborescence que le repo (et que l'image du Lab 4) ; fichiers en lecture seule.
 COPY dataset.yaml ./
 COPY src/__init__.py src/dataset_config.py src/
-COPY packaging/app/__init__.py packaging/app/serve.py packaging/app/
-COPY packaging/model/model.onnx packaging/model/metadata.json packaging/model/
+COPY packaging/app/__init__.py packaging/app/serve.py packaging/app/explain.py packaging/app/
+COPY packaging/app/static packaging/app/static/
+COPY packaging/model/model.onnx packaging/model/metadata.json \
+     packaging/model/reference.json packaging/model/
 
 # nonroot (UID 65532) existe déjà dans l'image de base : USER numérique pour runAsNonRoot.
 USER 65532:65532
